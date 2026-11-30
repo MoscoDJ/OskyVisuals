@@ -30,5 +30,13 @@ OSKY_TEST=1 npx electron . --no-sandbox --ozone-platform=x11 \
 ```
 El modo `OSKY_TEST` abre la salida en una ventana, guarda capturas en `test/out/` e imprime fps, escena y niveles de audio. Variables: `OSKY_SHARE` (0-1, proporción de videos), `OSKY_SCENE` (segundos por escena), `OSKY_TEXT`, `OSKY_TEXTSTYLE`, `OSKY_SHOTS`.
 
+## Licencia
+
+**PolyForm Noncommercial 1.0.0** ([`LICENSE`](LICENSE)). La foto, el icono y la marca *Osky / OskyVisuals* están excluidos ([`NOTICE.md`](NOTICE.md)).
+
+- ✅ **Gratis** para uso personal y sin fines de lucro: practicar, aprender, proyectos personales o eventos sin cobro.
+- 💼 **Uso comercial con licencia**: eventos o presentaciones pagadas, clubs, venues, productoras, integración en productos o servicios, reventa.
+  Para una licencia comercial, escribe a [MoscoDJ en GitHub](https://github.com/MoscoDJ).
+
 ## Ideas pendientes
 - Animación propia del DJ (personaje/avatar) que baile al ritmo de la música.
