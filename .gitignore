@@ -1,0 +1,11 @@
+# dependencias y builds (se regeneran con npm install / npm run dist:win)
+node_modules/
+VisualsApp/dist/
+
+# medios y salidas de prueba (se regeneran con VisualsApp/scripts/make-test-media.sh)
+VisualsApp/test/
+
+# sistema
+.DS_Store
+Thumbs.db
+*.log

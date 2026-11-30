@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file: data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; media-src file: blob: data:; img-src file: data: blob:">
+<title>OskyVisuals - Salida</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; cursor: none; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; background: #000; }
+  #hud { position: fixed; left: 12px; top: 10px; font: 12px/1.4 monospace; color: #ff8a2a; background: rgba(0,0,0,.6); padding: 6px 8px; display: none; white-space: pre; }
+  video { display: none; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<div id="hud"></div>
+<script src="engine.js"></script>
+</body>
+</html>

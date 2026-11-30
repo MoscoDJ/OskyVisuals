@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' file: data:">
+<title>OskyVisuals - Control</title>
+<style>
+  :root { --bg:#0d0d10; --panel:#16161c; --line:#26262f; --txt:#e9e9ee; --dim:#8a8a96; --acc:#ff7a1a; --ok:#3ddc84; --bad:#ff4d4d; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font:14px/1.4 "Segoe UI", system-ui, sans-serif; }
+  header { padding:16px 18px 10px; display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); }
+  header h1 { font-size:18px; margin:0; letter-spacing:.5px; }
+  header h1 b { color:var(--acc); }
+  header .st { margin-left:auto; font-size:12px; padding:3px 8px; border-radius:20px; background:#222; color:var(--dim); }
+  header .st.on { background:rgba(61,220,132,.15); color:var(--ok); }
+  main { padding:14px 18px 24px; display:grid; gap:12px; }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  section h2 { font-size:12px; text-transform:uppercase; letter-spacing:1px; color:var(--dim); margin:0 0 10px; }
+  label { display:block; font-size:12px; color:var(--dim); margin:8px 0 4px; }
+  select, input[type=number] { width:100%; background:#0f0f14; color:var(--txt); border:1px solid var(--line); border-radius:6px; padding:7px 8px; font:inherit; }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row > * { flex:1; }
+  .path { font-size:12px; color:var(--txt); word-break:break-all; background:#0f0f14; border:1px solid var(--line); border-radius:6px; padding:7px 8px; min-height:32px; }
+  button { background:#24242d; color:var(--txt); border:1px solid #33333f; border-radius:8px; padding:8px 12px; font:inherit; cursor:pointer; }
+  button:hover { border-color:var(--acc); }
+  button.big { background:var(--acc); color:#111; border:none; font-weight:700; font-size:16px; padding:12px; }
+  button.big.stop { background:#3a1a1a; color:#ffb3b3; }
+  .btns { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:10px; }
+  .meter { display:grid; grid-template-columns:62px 1fr 40px; align-items:center; gap:8px; margin:6px 0; font-size:12px; }
+  .bar { height:12px; background:#0f0f14; border-radius:6px; overflow:hidden; border:1px solid var(--line); }
+  .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,#ff7a1a,#ffd29a); transition:width .08s linear; }
+  input[type=range] { width:100%; accent-color:var(--acc); }
+  .chk { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:13px; color:var(--txt); }
+  .info { font-size:12px; color:var(--dim); }
+  .info b { color:var(--txt); font-weight:600; }
+  .err { color:var(--bad); font-size:12px; white-space:pre-wrap; }
+  .scenes { display:grid; grid-template-columns:1fr 1fr; gap:2px 10px; }
+  kbd { background:#24242d; border:1px solid #33333f; border-radius:4px; padding:0 5px; font-size:11px; }
+</style>
+</head>
+<body>
+<header>
+  <h1><b>OSKY</b>VISUALS</h1>
+  <span class="st" id="outState">Salida apagada</span>
+</header>
+<main>
+  <section>
+    <button class="big" id="startBtn">▶ INICIAR SALIDA</button>
+    <div class="btns">
+      <button id="nextBtn" title="Espacio">⏭ Siguiente</button>
+      <button id="djBtn" title="D">★ Mostrar DJ</button>
+      <button id="blackBtn" title="B">■ Blackout</button>
+      <button id="textBtn" title="T">T Texto</button>
+      <button id="hudBtn" title="H">ⓘ Info</button>
+    </div>
+    <p class="info" style="margin:10px 0 0">En la salida: <kbd>Espacio</kbd> siguiente · <kbd>D</kbd> DJ · <kbd>B</kbd> blackout · <kbd>T</kbd> texto · <kbd>H</kbd> info · <kbd>Esc</kbd> cerrar</p>
+  </section>
+
+  <section>
+    <h2>Audio en vivo</h2>
+    <div class="meter"><span>Graves</span><div class="bar"><i id="mBass"></i></div><span id="vBass">0.00</span></div>
+    <div class="meter"><span>Medios</span><div class="bar"><i id="mMid"></i></div><span id="vMid">0.00</span></div>
+    <div class="meter"><span>Agudos</span><div class="bar"><i id="mTreble"></i></div><span id="vTreble">0.00</span></div>
+    <div class="info" id="audioInfo">Inicia la salida para ver los niveles.</div>
+    <div class="info" id="runInfo"></div>
+    <div class="err" id="errs"></div>
+  </section>
+
+  <section>
+    <h2>Salida y entrada</h2>
+    <label>Pantalla de salida (proyector) · siempre se renderiza a 1920x1080</label>
+    <select id="display"></select>
+    <label>Entrada de audio (line in / interfaz USB)</label>
+    <div class="row"><select id="audio"></select><button id="refreshAudio" style="flex:0 0 auto">↻</button></div>
+    <div class="chk"><input type="checkbox" id="autoStart"><span>Iniciar la salida automáticamente al abrir la app</span></div>
+  </section>
+
+  <section>
+    <h2>Contenido</h2>
+    <label>Carpeta de videos</label>
+    <div class="row"><div class="path" id="folder">(ninguna: solo visuales 3D)</div><button id="pickFolder" style="flex:0 0 auto">Elegir…</button></div>
+    <div class="info" id="vidCount"></div>
+    <label>Escenas activas</label>
+    <div class="scenes" id="scenes"></div>
+    <label>Mezcla: videos ↔ visuales 3D <span id="shareTxt"></span></label>
+    <input type="range" id="videoShare" min="0" max="1" step="0.05">
+    <label>Segundos por escena</label>
+    <input type="number" id="sceneSeconds" min="8" max="600" step="1">
+    <div class="chk"><input type="checkbox" id="overlay"><span>Esfera 3D encima de algunos videos</span></div>
+  </section>
+
+  <section>
+    <h2>Texto en pantalla</h2>
+    <div class="chk"><input type="checkbox" id="textOn"><span><b>Mostrar texto</b> (tecla <kbd>T</kbd> en la salida)</span></div>
+    <label>Texto (Enter = nueva línea)</label>
+    <textarea id="text" rows="3" style="width:100%;background:#0f0f14;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:7px 8px;font:inherit;resize:vertical"></textarea>
+    <div class="row" style="margin-top:6px;flex-wrap:wrap">
+      <button class="preset" data-t="OSKY">OSKY</button>
+      <button class="preset" data-t="MAKE SOME NOISE">MAKE SOME NOISE</button>
+      <button class="preset" data-t="MANOS ARRIBA">MANOS ARRIBA</button>
+      <button class="preset" data-t="TECHNO · HOUSE · MELODIC">TECHNO · HOUSE</button>
+    </div>
+    <div class="row">
+      <div><label>Fuente</label>
+        <select id="textFont">
+          <option>Impact</option><option>Arial Black</option><option>Segoe UI Black</option><option>Bahnschrift</option>
+          <option>Franklin Gothic Heavy</option><option>Consolas</option><option>Courier New</option><option>Georgia</option><option>Verdana</option>
+        </select></div>
+      <div><label>Animación</label>
+        <select id="textStyle">
+          <option value="static">Fija</option><option value="pulse">Pulso con graves</option><option value="glitch">Glitch</option><option value="marquee">Marquesina</option>
+        </select></div>
+    </div>
+    <div class="row">
+      <div><label>Posición</label>
+        <select id="textPos"><option value="top">Arriba</option><option value="center">Centro</option><option value="bottom">Abajo</option></select></div>
+      <div><label>Color</label><input type="color" id="textColor" style="width:100%;height:34px;background:#0f0f14;border:1px solid var(--line);border-radius:6px"></div>
+      <div><label>Brillo</label><input type="color" id="textGlow" style="width:100%;height:34px;background:#0f0f14;border:1px solid var(--line);border-radius:6px"></div>
+    </div>
+    <label>Tamaño <span id="sizeTxt"></span></label>
+    <input type="range" id="textSize" min="40" max="400" step="5">
+    <label>Opacidad</label>
+    <input type="range" id="textOpacity" min="0.1" max="1" step="0.05">
+  </section>
+
+  <section>
+    <h2>Aparición del DJ</h2>
+    <div class="chk"><input type="checkbox" id="djEnabled"><span>Activada</span></div>
+    <div class="row"><div class="path" id="logo"></div><button id="pickLogo" style="flex:0 0 auto">Cambiar…</button></div>
+    <div class="row">
+      <div><label>Cada (minutos)</label><input type="number" id="djEveryMin" min="1" max="120" step="1"></div>
+      <div><label>Duración (segundos)</label><input type="number" id="djDuration" min="2" max="30" step="1"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Color y sensibilidad</h2>
+    <label>Color de marca <span id="hueTxt"></span></label>
+    <input type="range" id="hue" min="0" max="1" step="0.01">
+    <label>Deriva de color durante la noche</label>
+    <input type="range" id="drift" min="0" max="1" step="0.05">
+    <label>Sensibilidad graves</label><input type="range" id="sensBass" min="0.3" max="2" step="0.05">
+    <label>Sensibilidad medios</label><input type="range" id="sensMid" min="0.3" max="2" step="0.05">
+    <label>Sensibilidad agudos</label><input type="range" id="sensTreble" min="0.3" max="2" step="0.05">
+    <p class="info">La ganancia es automática: se adapta sola al volumen del mixer. Usa la sensibilidad solo si quieres más o menos reacción.</p>
+  </section>
+</main>
+<script src="control.js"></script>
+</body>
+</html>
